@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Angels Abode Public School — After School Farewell Pass Generator</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Dedicated Mobile Verification View (shown when opened with ?verify=...) -->
+  <main id="verify-landing" class="verify-landing hidden" aria-live="polite"></main>
+
+  <!-- Main Studio App -->
+  <div id="app-shell" class="app-shell">
+    <header class="topbar no-print">
+      <div class="brand">
+        <div class="brand-crest" aria-hidden="true">AA</div>
+        <div>
+          <h1 id="header-school-name">Angels Abode Public School</h1>
+          <p class="brand-sub">After School Farewell • Pass Studio &amp; Payment QR Verifier</p>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist" aria-label="Application sections">
+        <button class="tab-btn active" data-tab="studio" role="tab" aria-selected="true">
+          Pass Studio
+        </button>
+        <button class="tab-btn" data-tab="roster" role="tab" aria-selected="false">
+          Roster (<span id="roster-count-badge">0</span>)
+        </button>
+        <button class="tab-btn" data-tab="verifier" role="tab" aria-selected="false">
+          Gate QR Verifier
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button id="btn-print-all" class="btn btn-gold" title="Print all passes or save as PDF">
+          Print / Save PDF
+        </button>
+      </div>
+    </header>
+
+    <!-- TAB 1: PASS STUDIO -->
+    <section id="tab-studio" class="tab-panel active">
+      <div class="studio-layout">
+        <!-- Left Sidebar Controls -->
+        <aside class="controls-column no-print">
+          <!-- Event & Pass Settings -->
+          <div class="panel-card">
+            <div class="panel-header">
+              <h2>Event &amp; Pass Details</h2>
+              <span class="pill-tag">Applied to all passes</span>
+            </div>
+            <div class="form-grid">
+              <label class="field">
+                <span>School Name</span>
+                <input type="text" id="cfg-school" placeholder="Angels Abode Public School" />
+              </label>
+              <label class="field">
+                <span>Event Title</span>
+                <input type="text" id="cfg-event" placeholder="After School Farewell" />
+              </label>
+              <label class="field">
+                <span>Event Subtitle / Date &amp; Venue</span>
+                <input type="text" id="cfg-subtitle" placeholder="Class of 2026 • Farewell Gala" />
+              </label>
+              <label class="field">
+                <span>Hosting Committee Number</span>
+                <input type="text" id="cfg-committee" placeholder="+91 98765 43210" />
+              </label>
+              <label class="field">
+                <span>Invitation Quote</span>
+                <textarea id="cfg-quote" rows="3" placeholder="Enter farewell invitation quote..."></textarea>
+              </label>
+
+              <div class="two-col">
+                <label class="field">
+                  <span>Pass Theme</span>
+                  <select id="cfg-theme">
+                    <option value="gala">Lavender Gala (Ticket Design)</option>
+                    <option value="ivory">Classic Ivory (Ink-Saver)</option>
+                  </select>
+                </label>
+                <div class="field" style="justify-content: flex-end;">
+                  <span style="opacity:0.85;">QR Code Contents</span>
+                  <small class="hint" style="margin:0;">Payment Status (Yes/No), ID &amp; Name</small>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Add Single Participant -->
+          <div class="panel-card">
+            <div class="panel-header">
+              <h2 id="form-participant-title">Add Participant</h2>
+              <button type="button" id="btn-cancel-edit" class="link-btn hidden">Cancel edit</button>
+            </div>
+            <form id="participant-form" class="form-grid">
+              <input type="hidden" id="p-edit-id" />
+              <label class="field">
+                <span>Participant Name *</span>
+                <input type="text" id="p-name" required placeholder="e.g., Aarav Sharma" />
+              </label>
+              <div class="two-col">
+                <label class="field">
+                  <span>Class *</span>
+                  <input type="text" id="p-class" required placeholder="e.g., XII - A" />
+                </label>
+                <label class="field">
+                  <span>Stream *</span>
+                  <input type="text" id="p-stream" list="stream-suggestions" required placeholder="e.g., Science" />
+                  <datalist id="stream-suggestions">
+                    <option value="Science"></option>
+                    <option value="Commerce"></option>
+                    <option value="Humanities"></option>
+                    <option value="Arts"></option>
+                  </datalist>
+                </label>
+              </div>
+              <div class="two-col">
+                <label class="field">
+                  <span>Payment Status *</span>
+                  <select id="p-paid">
+                    <option value="paid">Paid (Confirmed)</option>
+                    <option value="unpaid">Not Paid (Pending)</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Pass ID (Auto if blank)</span>
+                  <input type="text" id="p-code" placeholder="AAPS-004" />
+                </label>
+              </div>
+              <button type="submit" class="btn btn-primary" id="btn-save-participant">
+                Add Pass
+              </button>
+            </form>
+          </div>
+
+          <!-- Bulk Import -->
+          <div class="panel-card">
+            <div class="panel-header">
+              <h2>Bulk Import (CSV / Paste)</h2>
+            </div>
+            <p class="hint">
+              One student per line: <code>Name, Class, Stream, Paid/Unpaid</code>
+            </p>
+            <textarea
+              id="bulk-input"
+              rows="4"
+              placeholder="Riya Verma, XII-A, Science, Paid&#10;Kabir Mehta, XII-B, Commerce, Unpaid&#10;Ananya Joshi, XII-C, Humanities, Paid"
+            ></textarea>
+            <div class="btn-row">
+              <button type="button" id="btn-bulk-add" class="btn btn-secondary">Import Lines</button>
+              <label class="btn btn-outline file-label">
+                Upload .CSV
+                <input type="file" id="csv-file-input" accept=".csv,text/csv,text/plain" hidden />
+              </label>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Right Preview & Printable Grid -->
+        <div class="preview-column">
+          <div class="preview-toolbar no-print">
+            <div class="stats-strip" id="studio-stats"></div>
+            <div class="filter-bar">
+              <input type="search" id="preview-search" placeholder="Search name, class, pass ID..." />
+              <select id="preview-filter">
+                <option value="all">All Passes</option>
+                <option value="paid">Paid Only</option>
+                <option value="unpaid">Not Paid Only</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="passes-grid" class="passes-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: ROSTER MANAGEMENT -->
+    <section id="tab-roster" class="tab-panel no-print">
+      <div class="panel-card">
+        <div class="roster-header">
+          <div>
+            <h2>Participant &amp; Payment Roster</h2>
+            <p class="hint">Toggle payment status anytime — QR codes update automatically.</p>
+          </div>
+          <div class="btn-row">
+            <button type="button" id="btn-export-json" class="btn btn-secondary">Export Roster (.json)</button>
+            <label class="btn btn-outline file-label">
+              Import Roster (.json)
+              <input type="file" id="json-file-input" accept=".json,application/json" hidden />
+            </label>
+            <button type="button" id="btn-export-csv" class="btn btn-outline">Export CSV</button>
+            <button type="button" id="btn-clear-all" class="btn btn-danger-outline">Clear All</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="roster-table">
+            <thead>
+              <tr>
+                <th>Pass ID</th>
+                <th>Participant Name</th>
+                <th>Class</th>
+                <th>Stream</th>
+                <th>Payment Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="roster-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: GATE QR VERIFIER -->
+    <section id="tab-verifier" class="tab-panel no-print">
+      <div class="verifier-layout">
+        <div class="panel-card">
+          <h2>Gate QR Scanner &amp; Payment Check</h2>
+          <p class="hint">
+            Scan a pass QR code with your camera, upload a pass/QR image, or paste QR text / Pass ID to verify whether payment is completed.
+          </p>
+
+          <div class="scanner-controls">
+            <button type="button" id="btn-start-cam" class="btn btn-primary">Start Camera Scanner</button>
+            <button type="button" id="btn-stop-cam" class="btn btn-outline hidden">Stop Camera</button>
+            <label class="btn btn-secondary file-label">
+              Scan from Image
+              <input type="file" id="qr-image-input" accept="image/*" hidden />
+            </label>
+          </div>
+
+          <div id="camera-stage" class="camera-stage hidden">
+            <video id="qr-video" playsinline muted></video>
+            <div class="scan-frame" aria-hidden="true"></div>
+            <canvas id="qr-scan-canvas" hidden></canvas>
+          </div>
+
+          <div class="manual-verify-box">
+            <label class="field">
+              <span>Manual Check (Paste Scanned QR Text or Enter Pass ID)</span>
+              <textarea id="manual-qr-input" rows="4" placeholder="Paste scanned QR text here, or type Pass ID like AAPS-001..."></textarea>
+            </label>
+            <button type="button" id="btn-manual-verify" class="btn btn-gold">Verify Payment Status</button>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <h2>Verification Result</h2>
+          <div id="verify-result-box" class="verify-result idle">
+            <div class="verify-icon">QR</div>
+            <h3>Ready to Verify</h3>
+            <p>Scan or enter a pass to check payment status and signature authenticity.</p>
+          </div>
+
+          <div class="scan-history-wrap">
+            <h3>Recent Gate Checks</h3>
+            <ul id="scan-history-list" class="scan-history-list">
+              <li class="empty-history">No passes scanned yet in this session.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast no-print" role="status" aria-live="polite"></div>
+
+  <script src="vendor/qrcode.min.js"></script>
+  <script src="vendor/jsQR.min.js"></script>
+  <script src="assets/school-logo.js"></script>
+  <script src="crypto-qr.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
